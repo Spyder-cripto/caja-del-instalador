@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var M = window.Motor;
-  var VERSION = '1.0 · 23-dic-2026';
+  var VERSION = '1.2 · 23-dic-2026';
   var CLAVE = 'caja-instalador-v1';
   var $ = function (id) { return document.getElementById(id); };
   var n = M.fmtNum, eur = M.fmtEuro, sec = M.fmtSec;
@@ -70,10 +70,12 @@
   function irA(nombre) {
     document.querySelectorAll('.modulo').forEach(function (m) { m.classList.toggle('activo', m.id === 'm-' + nombre); });
     document.querySelectorAll('#pestanas button').forEach(function (b) { b.classList.toggle('activa', b.dataset.ir === nombre); });
-    var col = { secciones: '#2F7DE1', protecciones: '#F08A24', vivienda: '#23A566', presupuesto: '#8A5CD6', verificaciones: '#E0457B', fuentes: '#5B6B7F' }[nombre];
+    var col = { obras: '#0FA3B1', secciones: '#2F7DE1', protecciones: '#F08A24', vivienda: '#23A566', presupuesto: '#8A5CD6', verificaciones: '#E0457B', fuentes: '#5B6B7F' }[nombre];
     document.querySelector('meta[name=theme-color]').setAttribute('content', col || '#2F7DE1');
     E.tab = nombre; guardar(); window.scrollTo(0, 0);
+    alIrA.forEach(function (f) { try { f(nombre); } catch (e) { /* nada */ } });
   }
+  var alIrA = [];
   document.querySelectorAll('[data-ir]').forEach(function (b) { b.addEventListener('click', function () { irA(b.dataset.ir); }); });
 
   // ------------------------------------------------------------ desplegables
@@ -514,8 +516,10 @@
 
   // ------------------------------------------------------------ fuentes y ajustes
   $('f-borrar').addEventListener('click', function () {
-    if (!confirm('¿Borrar todos los datos guardados en este móvil (precios, presupuestos y hojas)? No se puede deshacer.')) return;
-    localStorage.removeItem(CLAVE); location.reload();
+    if (!confirm('¿Borrar todos los datos guardados en este móvil (obras y sus fotos, precios, presupuestos y hojas)? No se puede deshacer.')) return;
+    localStorage.removeItem(CLAVE); localStorage.removeItem('caja-instalador-obras-v1');
+    try { if (window.indexedDB) indexedDB.deleteDatabase('caja-instalador-fotos'); } catch (e) { /* nada */ }
+    location.reload();
   });
 
   // ------------------------------------------------------------ recálculo
@@ -531,6 +535,44 @@
   }
   pintarEstancias(); pintarCantidades(); pintarPrecios(); pintarDifs();
   recalcular();
+
+  // ------------------------------------------------------------ lo que usa el apartado «Obras» (obras.js)
+  function copia(x) { return JSON.parse(JSON.stringify(x)); }
+  window.Caja = {
+    esc: esc, fechaEs: fechaEs, hueco: hueco, mostrarDocumento: mostrarDocumento, irA: irA, poner: poner, guardar: guardar, recalcular: recalcular,
+    campos: camposActuales, alIr: function (f) { alIrA.push(f); },
+    viviendaActual: function () {
+      return { superficie: num('v-sup'), estancias: copia(E.estancias || []), calefaccion: marcado('v-calef'), potCalefaccion: num('v-pcalef'), aire: marcado('v-aire'), potAire: num('v-paire'),
+        secadora: marcado('v-secadora'), automatizacion: marcado('v-auto'), ve: marcado('v-ve'), masElectro: marcado('v-mas') };
+    },
+    cargarVivienda: function (v) {
+      E.estancias = copia(v.estancias || []); poner('v-sup', v.superficie || 0);
+      poner('v-calef', !!v.calefaccion); poner('v-pcalef', v.potCalefaccion || 4000); poner('v-aire', !!v.aire); poner('v-paire', v.potAire || 3500);
+      poner('v-secadora', !!v.secadora); poner('v-auto', !!v.automatizacion); poner('v-ve', !!v.ve); poner('v-mas', !!v.masElectro);
+      guardar(); pintarEstancias(); pintarVivienda();
+    },
+    cantidades: function () { return E.cantidades; },
+    /** Estado de la hoja de «Verificar»: medidas, campos y resumen, para guardarla en una obra. */
+    verif: function () {
+      var am = minAislamiento(), t = evalTierra(), malos = [], pend = 0, campos = {};
+      E.verif.circuitos.forEach(function (c) { var e = evalCircuito(c, am); if (e.ok === false) malos.push(c.nombre); if (e.ok == null) pend++; });
+      E.verif.difs.forEach(function (d) { var e = evalDif(d); if (e.ok === false) malos.push(d.nombre); if (e.ok == null) pend++; });
+      if (t.ok === false) malos.push('Puesta a tierra'); if (t.ok == null) pend++;
+      document.querySelectorAll('#m-verificaciones [id^="k-"][data-g]').forEach(function (el) { campos[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+      return { verif: copia(E.verif), campos: campos, malos: malos, pend: pend, vis: VISUAL.filter(function (x, i) { return E.verif.visual[i]; }).length, visTotal: VISUAL.length,
+        otras: OTRAS.filter(function (x, i) { return E.verif.otras[i]; }).length, otrasTotal: OTRAS.length, tierra: t, aislamiento: am, documento: documentoVerificaciones() };
+    },
+    cargarVerif: function (v) {
+      E.verif = copia(v.verif || { circuitos: [], difs: [], visual: {}, otras: {} });
+      Object.keys(v.campos || {}).forEach(function (id) { if ($(id)) poner(id, v.campos[id]); });
+      document.querySelectorAll('#k-visual [data-vis]').forEach(function (el) { el.checked = !!E.verif.visual[el.dataset.vis]; });
+      document.querySelectorAll('#k-otras [data-otr]').forEach(function (el) { el.checked = !!E.verif.otras[el.dataset.otr]; });
+      guardar(); pintarTierra(); pintarCircuitosVerif(); pintarDifs(); pintarResumenVerif();
+    },
+    jornadasPresupuesto: function () { return ultimoPres ? ultimoPres.jornadas : null; },
+    estadoCompleto: function () { return copia(E); },
+    restaurarEstado: function (e) { try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch (er) { /* sin espacio */ } }
+  };
   irA(E.tab || 'secciones');
 
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {

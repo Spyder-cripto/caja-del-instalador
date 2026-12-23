@@ -1,6 +1,6 @@
 /* Service worker: guarda la aplicación para que funcione sin conexión. */
-var CACHE = 'caja-instalador-v1';
-var ARCHIVOS = ['./', 'index.html', 'estilos.css', 'motor.js', 'app.js', 'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-mascara-512.png'];
+var CACHE = 'caja-instalador-v3';
+var ARCHIVOS = ['./', 'index.html', 'estilos.css', 'motor.js', 'app.js', 'motor-obras.js', 'obras.js', 'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-mascara-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));

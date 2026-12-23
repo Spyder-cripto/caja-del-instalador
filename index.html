@@ -19,6 +19,7 @@
 </header>
 
 <nav class="pestanas" id="pestanas">
+  <button data-ir="obras" style="--c:var(--cian)"><span>🧰</span>Obras</button>
   <button data-ir="secciones" class="activa" style="--c:var(--azul)"><span>📏</span>Secciones</button>
   <button data-ir="protecciones" style="--c:var(--naranja)"><span>🛡️</span>Protecciones</button>
   <button data-ir="vivienda" style="--c:var(--verde)"><span>🏠</span>Vivienda</button>
@@ -27,6 +28,18 @@
 </nav>
 
 <main>
+<!-- ============================================================ OBRAS -->
+<section class="modulo" id="m-obras" style="--c:var(--cian);--suave:var(--cian-s)">
+  <h1>Obras</h1>
+  <p class="ayuda">Una obra de principio a fin, fase a fase, con las herramientas de cada fase.</p>
+  <div class="tarjeta obra-sel">
+    <label>Obra<select id="o-sel"></select></label>
+    <div class="botonera"><button class="boton" id="o-nueva">+ Nueva obra</button><button class="boton suave" id="o-borrar">Borrar esta obra</button></div>
+  </div>
+  <nav class="subpestanas" id="o-sub"></nav>
+  <div id="o-cuerpo"></div>
+</section>
+
 <!-- ============================================================ SECCIONES -->
 <section class="modulo activo" id="m-secciones" style="--c:var(--azul);--suave:var(--azul-s)">
   <h1>Sección y caída de tensión</h1>
@@ -307,12 +320,16 @@
   <div class="tarjeta">
     <h2>🔒 Tus datos</h2>
     <p>Todo lo que escribes se guarda solo en este móvil (almacenamiento del navegador). Nada se envía a internet: la aplicación funciona sin conexión.</p>
+    <p class="nota">Las obras y sus fotos también están solo aquí. Si cambias de móvil o borras el navegador, se pierden: guarda una copia de vez en cuando.</p>
+    <div class="botonera"><button class="boton secundario" id="f-exportar">💾 Guardar una copia (archivo)</button>
+    <label class="boton secundario">📂 Recuperar una copia<input type="file" id="f-importar" accept="application/json,.json" hidden></label></div>
     <button class="boton suave" id="f-borrar">Borrar todos los datos de este móvil</button>
   </div>
   <div class="tarjeta">
     <h2>Fuentes oficiales comprobadas (23-dic-2026)</h2>
     <ul class="lista">
-      <li><b>REBT</b>, RD 842/2002, texto consolidado del BOE (BOE-A-2002-18099): ITC-BT-10, 14, 15, 18, 19, 24 y 25.</li>
+      <li><b>REBT</b>, RD 842/2002, texto consolidado del BOE (BOE-A-2002-18099): ITC-BT-03, 04, 10, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 26, 27 y 52.</li>
+      <li><b>RD 614/2001</b>, riesgo eléctrico, anexo II (BOE-A-2001-11881): las cinco reglas y la reposición de la tensión.</li>
       <li><b>Guías técnicas de aplicación</b> del Ministerio: BT-14, BT-19 (feb-09 rev. 2), BT-22, BT-25 (jul-12 rev. 2), BT-26, Anexo 2 de caídas de tensión (feb-2026 rev. 2) y Anexo 4 de verificaciones.</li>
       <li><b>Ley 37/1992 del IVA</b>, art. 91.Uno.2.10.º (texto consolidado del BOE) para el IVA reducido.</li>
     </ul>
@@ -347,5 +364,7 @@
 
 <script src="motor.js"></script>
 <script src="app.js"></script>
+<script src="motor-obras.js"></script>
+<script src="obras.js"></script>
 </body>
 </html>
