@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caja del instalador</title>
+<meta name="description" content="Herramientas de bolsillo para el instalador eléctrico: secciones, protecciones, vivienda, presupuesto y verificaciones, con referencias del REBT.">
+<meta name="theme-color" content="#2F7DE1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div id="app">
+<header class="cabecera">
+  <div class="marca"><span class="rayo">⚡</span> Caja del instalador</div>
+  <button class="boton-info" data-ir="fuentes" aria-label="Fuentes y ajustes">ℹ️</button>
+</header>
+
+<nav class="pestanas" id="pestanas">
+  <button data-ir="secciones" class="activa" style="--c:var(--azul)"><span>📏</span>Secciones</button>
+  <button data-ir="protecciones" style="--c:var(--naranja)"><span>🛡️</span>Protecciones</button>
+  <button data-ir="vivienda" style="--c:var(--verde)"><span>🏠</span>Vivienda</button>
+  <button data-ir="presupuesto" style="--c:var(--morado)"><span>💶</span>Presupuesto</button>
+  <button data-ir="verificaciones" style="--c:var(--rosa)"><span>✅</span>Verificar</button>
+</nav>
+
+<main>
+<!-- ============================================================ SECCIONES -->
+<section class="modulo activo" id="m-secciones" style="--c:var(--azul);--suave:var(--azul-s)">
+  <h1>Sección y caída de tensión</h1>
+  <p class="ayuda">Sección mínima por intensidad admisible y por caída de tensión, y la que manda.</p>
+
+  <div class="tarjeta">
+    <h2>Qué línea es</h2>
+    <label>Tipo de línea
+      <select id="s-linea" data-g></select></label>
+    <label id="s-pct-l" hidden>Caída máxima (%)<input id="s-pct" data-g type="number" step="0.1" min="0.1" value="3"></label>
+    <label>Circuito de vivienda (opcional)
+      <select id="s-circ" data-g><option value="">— Ninguno —</option></select></label>
+    <p class="nota" id="s-circ-nota"></p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Carga</h2>
+    <div class="fila2">
+      <label>Suministro<select id="s-sistema" data-g><option value="mono">Monofásico</option><option value="tri">Trifásico</option></select></label>
+      <label>Tensión (V)<input id="s-tension" data-g type="number" value="230"></label>
+    </div>
+    <div class="fila2">
+      <label>Dato de partida<select id="s-modo" data-g><option value="potencia">Potencia (W)</option><option value="intensidad">Intensidad (A)</option></select></label>
+      <label id="s-pot-l">Potencia (W)<input id="s-potencia" data-g type="number" min="0" value="9200"></label>
+      <label id="s-int-l" hidden>Intensidad (A)<input id="s-intensidad" data-g type="number" min="0" step="0.1" value="16"></label>
+    </div>
+    <div class="fila2">
+      <label>cos φ<input id="s-cos" data-g type="number" step="0.01" min="0.1" max="1" value="1"></label>
+      <label>Longitud (m)<input id="s-longitud" data-g type="number" min="0" step="0.5" value="20"></label>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Cable e instalación</h2>
+    <div class="fila2">
+      <label>Conductor<select id="s-material" data-g><option value="cu">Cobre</option><option value="al">Aluminio</option></select></label>
+      <label>Aislamiento<select id="s-aisl" data-g><option value="pvc">PVC o Z1 (70 °C)</option><option value="xlpe">XLPE o EPR (90 °C)</option></select></label>
+    </div>
+    <label>Método de instalación<select id="s-metodo" data-g></select></label>
+    <label>Tabla de intensidades<select id="s-tabla" data-g>
+      <option value="boe">ITC-BT-19 Tabla 1 (BOE)</option>
+      <option value="guia">Guía BT-19 Tabla A (UNE 20460-5-523:2004)</option></select></label>
+    <div class="fila2">
+      <label>Temperatura ambiente (°C)<input id="s-temp" data-g type="number" step="1" value="40"></label>
+      <label>Circuitos agrupados<input id="s-agn" data-g type="number" min="1" step="1" value="1"></label>
+    </div>
+    <label>Disposición del agrupamiento<select id="s-agdisp" data-g></select></label>
+    <p class="nota">No se aplica agrupamiento si los circuitos van juntos menos de 2 m (por ejemplo, a la salida del cuadro). Guía BT-19.</p>
+  </div>
+
+  <div id="s-res" class="resultado"></div>
+</section>
+
+<!-- ============================================================ PROTECCIONES -->
+<section class="modulo" id="m-protecciones" style="--c:var(--naranja);--suave:var(--naranja-s)">
+  <h1>Protección contra sobrecargas</h1>
+  <p class="ayuda">Calibre del automático según la sección: I<sub>B</sub> ≤ I<sub>n</sub> ≤ I<sub>z</sub> e I<sub>2</sub> ≤ 1,45·I<sub>z</sub> (Guía BT-22).</p>
+  <button class="boton secundario" id="p-traer">↙ Traer el cable y la intensidad de «Secciones»</button>
+
+  <div class="tarjeta">
+    <h2>Circuito</h2>
+    <div class="fila2">
+      <label>Intensidad de cálculo I<sub>B</sub> (A)<input id="p-ib" data-g type="number" step="0.1" min="0" value="15"></label>
+      <label>Dispositivo<select id="p-disp" data-g></select></label>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Cable</h2>
+    <label>I<sub>z</sub> del cable<select id="p-izmodo" data-g><option value="calc">Calcularla con la tabla</option><option value="manual">La escribo yo</option></select></label>
+    <div id="p-manual" hidden><label>I<sub>z</sub> (A)<input id="p-iz" data-g type="number" step="0.1" value="21"></label></div>
+    <div id="p-calc">
+      <div class="fila2">
+        <label>Sección (mm²)<select id="p-seccion" data-g></select></label>
+        <label>Suministro<select id="p-sistema" data-g><option value="mono">Monofásico (2 cargados)</option><option value="tri">Trifásico (3 cargados)</option></select></label>
+      </div>
+      <div class="fila2">
+        <label>Conductor<select id="p-material" data-g><option value="cu">Cobre</option><option value="al">Aluminio</option></select></label>
+        <label>Aislamiento<select id="p-aisl" data-g><option value="pvc">PVC o Z1 (70 °C)</option><option value="xlpe">XLPE o EPR (90 °C)</option></select></label>
+      </div>
+      <label>Método de instalación<select id="p-metodo" data-g></select></label>
+      <label>Tabla<select id="p-tabla" data-g><option value="boe">ITC-BT-19 Tabla 1 (BOE)</option><option value="guia">Guía BT-19 Tabla A (UNE 2004)</option></select></label>
+      <div class="fila2">
+        <label>Temperatura (°C)<input id="p-temp" data-g type="number" value="40"></label>
+        <label>Circuitos agrupados<input id="p-agn" data-g type="number" min="1" value="1"></label>
+      </div>
+      <label>Disposición del agrupamiento<select id="p-agdisp" data-g></select></label>
+    </div>
+  </div>
+  <div id="p-res" class="resultado"></div>
+</section>
+
+<!-- ============================================================ VIVIENDA -->
+<section class="modulo" id="m-vivienda" style="--c:var(--verde);--suave:var(--verde-s)">
+  <h1>Vivienda: grado, circuitos y puntos</h1>
+  <p class="ayuda">ITC-BT-10 e ITC-BT-25. Añade las estancias y marca lo que tendrá la vivienda.</p>
+
+  <div class="tarjeta">
+    <h2>La vivienda</h2>
+    <label>Superficie útil (m²)<input id="v-sup" data-g type="number" min="0" value="90"></label>
+    <div class="marcas">
+      <label class="marca-l"><input type="checkbox" id="v-calef" data-g> Calefacción eléctrica (C8)</label>
+      <label id="v-pcalef-l" hidden>Potencia de calefacción (W)<input id="v-pcalef" data-g type="number" min="0" value="4000"></label>
+      <label class="marca-l"><input type="checkbox" id="v-aire" data-g> Aire acondicionado (C9)</label>
+      <label id="v-paire-l" hidden>Potencia de aire (W)<input id="v-paire" data-g type="number" min="0" value="3500"></label>
+      <label class="marca-l"><input type="checkbox" id="v-secadora" data-g> Secadora independiente (C10)</label>
+      <label class="marca-l"><input type="checkbox" id="v-auto" data-g> Automatización y seguridad (C11)</label>
+      <label class="marca-l"><input type="checkbox" id="v-ve" data-g> Recarga de coche eléctrico, unifamiliar (C13)</label>
+      <label class="marca-l"><input type="checkbox" id="v-mas" data-g> Más electrodomésticos de los básicos</label>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Estancias</h2>
+    <div id="v-estancias"></div>
+    <div class="botonera" id="v-anadir"></div>
+    <div class="botonera"><button class="boton secundario" id="v-ejemplo">Cargar ejemplo: piso de 90 m²</button><button class="boton suave" id="v-vaciar">Vaciar estancias</button></div>
+  </div>
+
+  <div id="v-res" class="resultado"></div>
+
+  <details class="tarjeta">
+    <summary><h2>Previsión de un edificio de viviendas (ITC-BT-10)</h2></summary>
+    <div class="fila2">
+      <label>N.º de viviendas<input id="e-n" data-g type="number" min="0" value="10"></label>
+      <label>Potencia media por vivienda (W)<input id="e-media" data-g type="number" min="0" value="9200"></label>
+    </div>
+    <label class="marca-l"><input type="checkbox" id="e-noct" data-g> Prevista para tarifa nocturna (simultaneidad 1)</label>
+    <label>Servicios generales (W)<input id="e-sg" data-g type="number" min="0" value="0"></label>
+    <label>Locales: superficies en m², separadas por comas<input id="e-locales" data-g type="text" value=""></label>
+    <div class="fila2">
+      <label>Garaje (m²)<input id="e-garaje" data-g type="number" min="0" value="0"></label>
+      <label class="marca-l"><input type="checkbox" id="e-forzada" data-g> Ventilación forzada</label>
+    </div>
+    <div id="e-res" class="resultado"></div>
+  </details>
+</section>
+
+<!-- ============================================================ PRESUPUESTO -->
+<section class="modulo" id="m-presupuesto" style="--c:var(--morado);--suave:var(--morado-s)">
+  <h1>Presupuesto rápido</h1>
+  <p class="ayuda">Puntos, circuitos y metros → materiales, mano de obra e IVA. Los precios se cambian abajo y se guardan en este móvil.</p>
+
+  <div class="tarjeta">
+    <h2>Trabajo</h2>
+    <label>Título<input id="b-titulo" data-g type="text" value="Presupuesto estimado"></label>
+    <label>Subtítulo<input id="b-sub" data-g type="text" value="Instalación eléctrica en vivienda · Reforma integral"></label>
+    <label>Alcance de los trabajos<textarea id="b-alcance" data-g rows="4"></textarea></label>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Mediciones</h2>
+    <div id="b-cantidades"></div>
+    <button class="boton secundario" id="b-desde-viv">↙ Traer puntos y circuitos de «Vivienda»</button>
+  </div>
+
+  <div class="tarjeta">
+    <h2>IVA</h2>
+    <label>Tipo de IVA<select id="b-iva" data-g><option value="10">10 % (reforma de vivienda)</option><option value="21">21 %</option></select></label>
+    <p class="nota" id="b-iva-nota"></p>
+  </div>
+
+  <div id="b-res" class="resultado"></div>
+
+  <div class="tarjeta">
+    <h2>Datos para el PDF</h2>
+    <p class="nota">🔒 Todo se queda en este móvil: no se envía a ningún sitio. Los huecos vacíos salen como líneas para rellenar a mano.</p>
+    <div class="fila2">
+      <label>Empresa<input id="b-emp" data-g type="text"></label>
+      <label>NIF empresa<input id="b-emp-nif" data-g type="text"></label>
+    </div>
+    <div class="fila2">
+      <label>N.º de habilitación<input id="b-emp-hab" data-g type="text"></label>
+      <label>Teléfono / correo<input id="b-emp-tel" data-g type="text"></label>
+    </div>
+    <div class="fila2">
+      <label>N.º de presupuesto<input id="b-npres" data-g type="text"></label>
+      <label>Fecha<input id="b-fecha" data-g type="date"></label>
+    </div>
+    <div class="fila2">
+      <label>Cliente<input id="b-cli" data-g type="text"></label>
+      <label>NIF cliente<input id="b-cli-nif" data-g type="text"></label>
+    </div>
+    <div class="fila2">
+      <label>Dirección de la obra<input id="b-cli-dir" data-g type="text"></label>
+      <label>Teléfono / correo cliente<input id="b-cli-tel" data-g type="text"></label>
+    </div>
+    <label>No incluido (una línea por punto)<textarea id="b-noinc" data-g rows="4"></textarea></label>
+    <label>Condiciones (una línea por punto)<textarea id="b-cond" data-g rows="5"></textarea></label>
+    <button class="boton grande" id="b-pdf">📄 Ver y guardar el PDF</button>
+  </div>
+
+  <details class="tarjeta">
+    <summary><h2>Precios y rendimientos</h2></summary>
+    <p class="nota">Precios estimados de partida (los del presupuesto del 23-dic). Material en €/ud y horas de cuadrilla (oficial + ayudante) por ud.</p>
+    <div class="fila2">
+      <label>Oficial (€/h)<input id="pr-oficial" type="number" step="0.5" min="0"></label>
+      <label>Ayudante (€/h)<input id="pr-ayudante" type="number" step="0.5" min="0"></label>
+    </div>
+    <label>Pequeño material (% sobre el material)<input id="pr-pequeno" type="number" step="0.5" min="0"></label>
+    <div id="pr-partidas"></div>
+    <h3>Gestiones y otros (importe fijo)</h3>
+    <div id="pr-fijos"></div>
+    <div class="botonera"><button class="boton suave" id="pr-restaurar">Restaurar precios de partida</button></div>
+  </details>
+</section>
+
+<!-- ============================================================ VERIFICACIONES -->
+<section class="modulo" id="m-verificaciones" style="--c:var(--rosa);--suave:var(--rosa-s)">
+  <h1>Hoja de verificaciones</h1>
+  <p class="ayuda">Para rellenar en obra. Base para el Certificado de Instalación Eléctrica (CIE). Marca en verde lo que cumple.</p>
+
+  <div class="tarjeta">
+    <h2>Instalación</h2>
+    <label>Dirección de la instalación<input id="k-dir" data-g type="text"></label>
+    <div class="fila2">
+      <label>Titular<input id="k-titular" data-g type="text"></label>
+      <label>Fecha<input id="k-fecha" data-g type="date"></label>
+    </div>
+    <div class="fila2">
+      <label>Instalador autorizado<input id="k-inst" data-g type="text"></label>
+      <label>Empresa / n.º habilitación<input id="k-emp" data-g type="text"></label>
+    </div>
+    <label>Equipo de medida (marca, modelo, n.º de serie, calibración)<input id="k-equipo" data-g type="text"></label>
+    <div class="fila2">
+      <label>Esquema<select id="k-esquema" data-g><option>TT</option><option>TN-S</option><option>TN-C-S</option><option>IT</option></select></label>
+      <label>Tensión<select id="k-tipo" data-g></select></label>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>1. Inspección visual</h2>
+    <div id="k-visual" class="marcas"></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>2. Resistencia de puesta a tierra</h2>
+    <div class="fila2">
+      <label>R<sub>A</sub> medida (Ω)<input id="k-ra" data-g type="number" step="0.1" min="0"></label>
+      <label>Diferencial de mayor I<sub>Δn</sub> (mA)<input id="k-idn" data-g type="number" value="30"></label>
+    </div>
+    <label>Tensión límite<select id="k-ul" data-g><option value="50">50 V (caso general)</option><option value="24">24 V (local o emplazamiento conductor)</option></select></label>
+    <label class="marca-l"><input type="checkbox" id="k-pararrayos" data-g> El edificio tiene pararrayos</label>
+    <div id="k-tierra-res" class="mini-res"></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>3. Circuitos: continuidad y aislamiento</h2>
+    <div class="fila2">
+      <label>Longitud total de canalizaciones (m)<input id="k-long" data-g type="number" min="0" value="0"></label>
+      <label class="marca-l"><input type="checkbox" id="k-frac" data-g checked> Se puede medir por tramos de ~100 m</label>
+    </div>
+    <div id="k-ais-nota" class="mini-res"></div>
+    <div id="k-circuitos"></div>
+    <div class="botonera"><button class="boton secundario" id="k-add-circ">+ Circuito</button><button class="boton suave" id="k-desde-viv">↙ Circuitos de «Vivienda»</button></div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>4. Interruptores diferenciales</h2>
+    <div id="k-difs"></div>
+    <button class="boton secundario" id="k-add-dif">+ Diferencial</button>
+  </div>
+
+  <div class="tarjeta">
+    <h2>5. Otras comprobaciones</h2>
+    <div id="k-otras" class="marcas"></div>
+    <label>Observaciones<textarea id="k-obs" data-g rows="3"></textarea></label>
+  </div>
+
+  <div id="k-resumen" class="resultado"></div>
+  <button class="boton grande" id="k-pdf">📄 Ver y guardar el PDF</button>
+  <button class="boton suave" id="k-nueva">Empezar una hoja nueva</button>
+</section>
+
+<!-- ============================================================ FUENTES -->
+<section class="modulo" id="m-fuentes" style="--c:var(--gris);--suave:var(--gris-s)">
+  <h1>Fuentes y ajustes</h1>
+  <div class="tarjeta">
+    <h2>🔒 Tus datos</h2>
+    <p>Todo lo que escribes se guarda solo en este móvil (almacenamiento del navegador). Nada se envía a internet: la aplicación funciona sin conexión.</p>
+    <button class="boton suave" id="f-borrar">Borrar todos los datos de este móvil</button>
+  </div>
+  <div class="tarjeta">
+    <h2>Fuentes oficiales comprobadas (23-dic-2026)</h2>
+    <ul class="lista">
+      <li><b>REBT</b>, RD 842/2002, texto consolidado del BOE (BOE-A-2002-18099): ITC-BT-10, 14, 15, 18, 19, 24 y 25.</li>
+      <li><b>Guías técnicas de aplicación</b> del Ministerio: BT-14, BT-19 (feb-09 rev. 2), BT-22, BT-25 (jul-12 rev. 2), BT-26, Anexo 2 de caídas de tensión (feb-2026 rev. 2) y Anexo 4 de verificaciones.</li>
+      <li><b>Ley 37/1992 del IVA</b>, art. 91.Uno.2.10.º (texto consolidado del BOE) para el IVA reducido.</li>
+    </ul>
+  </div>
+  <div class="tarjeta aviso">
+    <h2>⚠️ Lo que no está confirmado con una tabla oficial</h2>
+    <ul class="lista">
+      <li><b>Factor por temperatura</b>: se calcula con la regla de la norma, k = √((T<sub>máx</sub> − T)/(T<sub>máx</sub> − T<sub>ref</sub>)), con referencia 40 °C al aire y 25 °C enterrado. Las guías no publican la tabla.</li>
+      <li><b>Aluminio</b>: solo hay dato oficial para unipolares XLPE en tubo (método B, 16 a 185 mm²) y enterrados bajo tubo (Guía BT-14). En monofásico se usa el valor de 3 conductores. El valor de 240 mm² en tubo (372 A) parece una errata y no se usa.</li>
+      <li><b>Agrupamiento</b>: para 5, 7, 8… circuitos se toma la columna siguiente de la tabla (más desfavorable).</li>
+      <li><b>Diferenciales</b>: los tiempos (200, 150 y 40 ms) son los del Anexo 4 de la guía para diferenciales de tipo general. Los selectivos (S) no se evalúan.</li>
+      <li><b>Continuidad</b>: el reglamento no fija un valor para viviendas; la app da el valor esperado ρ·L/S como orientación.</li>
+      <li><b>Tierra de 37 Ω / 15 Ω</b>: es el valor práctico de la Guía BT-26 para edificios sin o con pararrayos; el criterio reglamentario es R<sub>A</sub>·I<sub>Δn</sub> ≤ 50 V (o 24 V).</li>
+      <li><b>C13 (recarga de vehículo)</b>: potencia y calibre según la ITC-BT-52, que esta app no calcula.</li>
+      <li><b>Precios del presupuesto</b>: estimados; cámbialos por los tuyos.</li>
+    </ul>
+  </div>
+  <p class="pie-version">Versión <span id="f-version"></span> · Funciona sin conexión</p>
+</section>
+</main>
+</div>
+
+<div id="imprimir" aria-hidden="true"></div>
+<div id="vista-doc" hidden>
+  <div class="vista-barra">
+    <button class="boton" id="vd-imprimir">🖨️ Imprimir o guardar como PDF</button>
+    <button class="boton suave" id="vd-cerrar">✕ Cerrar</button>
+  </div>
+  <p class="nota vista-nota">En el móvil: «Imprimir» → elige «Guardar como PDF».</p>
+  <div id="vd-contenido"></div>
+</div>
+
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
